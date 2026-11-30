@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>CampusFind | LPU</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand"><img src="logo.png" alt="CampusFind — Lost it? Find it!"></div><span class="campus">LPU • Student community</span></header>
+<main>
+    <!-- Login and registration -->
+    <section id="loginBox" class="login-layout">
+        <div class="intro"><span class="eyebrow">YOUR CAMPUS. YOUR COMMUNITY.</span><img src="logo.png" alt="CampusFind"><h2>Lost something?<br>Find it together.</h2><p>A simple place for LPU students to report missing belongings, discover found items and reconnect them with their owners.</p><div class="steps"><span>01 · Report an item</span><span>02 · Search the campus</span><span>03 · Recover belongings</span></div></div>
+        <div class="panel login">
+        <h2 id="loginTitle">Student Login</h2>
+        <div class="login-tabs"><button id="studentTab" onclick="changeMode('student')">Student Login</button>
+        <button id="signupTab" onclick="changeMode('signup')">Sign Up</button>
+        <button id="adminTab" onclick="changeMode('admin')">Admin Login</button></div>
+        <form id="loginForm">
+            <div id="nameBox" hidden><label for="fullName">Full name</label><input id="fullName"></div>
+            <label for="email">Email</label><input id="email" type="email" required>
+            <label for="password">Password</label><input id="password" type="password" required>
+            <button type="submit" id="loginButton">Login</button>
+        </form>
+        <p id="loginMessage" role="status"></p>
+        <small>Developed by The Web Warriors</small></div>
+    </section>
+    <!-- Main website -->
+    <div id="website" hidden>
+        <nav>
+            <button onclick="showPage('home')">Dashboard</button>
+            <button onclick="browse('Lost')">Lost Items</button>
+            <button onclick="browse('Found')">Found Items</button>
+            <button onclick="browse('Recovered')">Recovered</button>
+            <button onclick="showMyReports()">My Reports</button>
+            <button onclick="showSavedItems()">Saved Items <span id="savedNavCount">0</span></button>
+            <button onclick="newReport()">Report Item</button>
+            <button onclick="showMap()">Campus Map</button>
+            <button id="adminButton" onclick="showAdmin()" hidden>Admin Panel</button>
+            <button onclick="logout()">Logout</button>
+        </nav>
+        <p id="welcome"></p>
+        <section id="home" class="page panel">
+            <div class="hero"><span class="eyebrow">CAMPUS RECOVERY HUB</span><h2>Welcome to CampusFind!</h2><p>Report missing belongings and help other students recover their items.</p><button onclick="newReport()">▶ Report an Item</button> <button onclick="showMap()">◎ Explore live map</button></div>
+            <div class="stats"><div>Lost Items <h2 id="lostCount">0</h2></div><div>Found Items <h2 id="foundCount">0</h2></div><div>Recovered <h2 id="recoveredCount">0</h2></div></div>
+            <h3 class="row-title">New on CampusFind</h3><div id="recentItems" class="cards"></div>
+        </section>
+        <section id="browsePage" class="page panel" hidden>
+            <h2 id="browseTitle">Items</h2>
+            <label for="search">Search items</label><input id="search" oninput="displayItems()" placeholder="Search name or location">
+            <div class="filter-row">
+                <div><label for="filter">Category</label><select id="filter" onchange="displayItems()"><option value="">All categories</option><option>Electronics</option><option>Books</option><option>Clothing</option><option>ID Cards</option><option>Keys</option><option>Other</option></select></div>
+                <div><label for="sortItems">Sort by</label><select id="sortItems" onchange="displayItems()"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name">Name (A–Z)</option></select></div>
+            </div>
+            <div id="items" class="cards"></div>
+        </section>
+        <section id="myReportsPage" class="page panel" hidden>
+            <div class="section-heading"><div><span class="eyebrow">YOUR ACTIVITY</span><h2>My Reports</h2><p>Track the items you have reported and update their status.</p></div><button onclick="newReport()">+ New report</button></div>
+            <div id="myReports" class="cards"></div>
+        </section>
+        <section id="savedPage" class="page panel" hidden>
+            <div class="section-heading"><div><span class="eyebrow">YOUR SHORTLIST</span><h2>Saved Items</h2><p>Keep an eye on reports you want to revisit.</p></div></div>
+            <div id="savedItems" class="cards"></div>
+        </section>
+        <section id="reportPage" class="page panel" hidden>
+            <h2 id="reportTitle">Report an Item</h2>
+            <form id="reportForm">
+                <label for="type">Report type</label><select id="type"><option>Lost</option><option>Found</option></select>
+                <label for="itemName">Item name</label><input id="itemName" required>
+                <label for="category">Category</label><select id="category"><option>Electronics</option><option>Books</option><option>Clothing</option><option>ID Cards</option><option>Keys</option><option>Other</option></select>
+                <label for="person">Your name</label><input id="person" required>
+                <label for="location">Campus location</label><input id="location" placeholder="Central Library, Block 34, etc." required>
+                <button type="button" onclick="getLocation()">Use My GPS Location</button><button type="button" onclick="clearLocation()">Remove GPS</button><p id="gpsMessage"></p>
+                <label for="date">Date</label><input id="date" type="date" required>
+                <label for="contact">Contact number (10 digits)</label><input id="contact" type="tel" pattern="[0-9]{10}" required>
+                <label for="description">Description</label><textarea id="description" required></textarea>
+                <div class="photo-upload">
+                    <label for="photo">📷 Add a photo of the lost or found item</label>
+                    <p>Choose a photo from your device (JPG, PNG or WebP, up to 10 MB).</p>
+                    <input id="photo" type="file" accept="image/png,image/jpeg,image/webp" onchange="previewPhoto()">
+                    <img id="photoPreview" alt="Item photo preview" hidden>
+                    <p id="photoMessage" role="status">Adding a photo is optional.</p>
+                    <button type="button" onclick="removePhoto()">Remove photo</button>
+                </div>
+                <button type="submit">Save Report</button><button type="button" onclick="showPage('home')">Cancel</button>
+            </form>
+        </section>
+        <section id="mapPage" class="page panel" hidden>
+            <div class="map-heading"><div><span class="eyebrow">EXPLORE YOUR CAMPUS</span><h2>Campus Live Map</h2><p>Discover reported items around you in real time.</p></div><span class="live-tag" id="liveTag">GPS off</span></div>
+            <div class="map-toolbar">
+                <button onclick="startLiveLocation()">◎ Find my location</button>
+                <button onclick="stopLiveLocation()">Stop tracking</button>
+                <button onclick="centerCampus()">⌂ LPU campus</button>
+                <select id="mapFilter" onchange="drawReportPins()" aria-label="Filter map reports"><option value="All">All items</option><option>Lost</option><option>Found</option></select>
+            </div>
+            <p id="mapTileStatus" role="status" style="margin:10px 0;color:#9a3412"></p><a id="externalMap" href="https://www.google.com/maps/search/?api=1&amp;query=Lovely+Professional+University" target="_blank" rel="noopener" style="display:inline-block;margin-bottom:10px">Open location in Google Maps ↗</a>
+            <div id="liveMap" aria-label="Interactive campus map"></div>
+            <div class="map-info"><div><strong>Location status</strong><p id="liveStatus" role="status">Allow location access to see your live position.</p></div><div><strong>Map legend</strong><p><span class="dot blue"></span> You <span class="dot red"></span> Lost <span class="dot green"></span> Found</p></div></div>
+            <h3>Campus reports</h3><p id="pinCount"></p><div id="mapItems" class="cards"></div>
+        </section>
+        <section id="adminPage" class="page panel" hidden><h2>Admin Panel</h2><p>Manage all reports and view local registered accounts.</p><h3>Registered Students</h3><div id="users"></div><h3>All Reports</h3><div id="adminItems" class="cards"></div></section>
+    </div>
+</main>
+<footer>CampusFind © 2026 · Independent student project | Developed by The Web Warrior</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
